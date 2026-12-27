@@ -97,3 +97,22 @@
   to = "/"
   status = 301
   force = true
+
+# ---------------------------------------------------------------------------
+# MeetPartner: de planner van de Klant is verhuisd naar app.meetpartner.nl
+# (27-12-2026). Eerst 302, na een week 301. Alleen de twee planner-adressen;
+# de vragenlijst (/vragen/meetpartner) blijft hier. Het #-deel (bijv.
+# #beschikbaarheid) neemt de browser zelf mee.
+# ---------------------------------------------------------------------------
+
+[[redirects]]
+  from = "/vragen/meetpartner/planning"
+  to = "https://app.meetpartner.nl/planning/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/vragen/meetpartner/planning/*"
+  to = "https://app.meetpartner.nl/planning/"
+  status = 302
+  force = true
