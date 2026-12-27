@@ -97,3 +97,10 @@
   to = "/"
   status = 301
   force = true
+
+# Manifest voor "zet op beginscherm" (MeetPartner, Mijn dag): het juiste type,
+# anders serveert Netlify .webmanifest als application/octet-stream.
+[[headers]]
+  for = "/*.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
