@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Mijn dag | MeetPartner</title>
+<link rel="manifest" href="/vragen/meetpartner/mijn-dag/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/vragen/meetpartner/mijn-dag/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mijn dag">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<style>body{margin:0;font-family:"Hanken Grotesk",Helvetica,Arial,sans-serif;color:#0B0B0B}main{max-width:440px;margin:0 auto;padding:72px 16px}p{color:#555}</style>
+</head>
+<body><main><p id="m">Mijn dag laden…</p></main>
+<script>
+/* Lader voor de pagina van een Medewerker (Mijn dag, Planning, Beschikbaarheid). Sinds 27-12-2026.
+   De pagina zelf komt uit n8n (GET meetpartner-mijn-dag?s=…). Ze wordt hier in de pagina gezet, zodat ze de oorsprong
+   fasteradmin.com heeft: dan mag ze de planner aanroepen en werkt de opslag op de telefoon (niet-verstuurde registraties).
+   De persoonlijke sleutel staat in de link (?s=). Hij wordt op dit toestel bewaard, zodat de pagina ook opent vanaf het
+   beginscherm zonder sleutel in het adres. Het manifest heeft bewust geen start_url: dan neemt de telefoon het adres van
+   de pagina mee, met de sleutel; op een iPhone heeft een app op het beginscherm een eigen opslag, los van Safari. */
+(function () {
+  var PAGINA = "https://jcmt.app.n8n.cloud/webhook/meetpartner-mijn-dag";
+  var VAK = "mp-mijn-dag-sleutel";
+  var m = document.getElementById("m");
+  var KOP = '<link rel="manifest" href="/vragen/meetpartner/mijn-dag/manifest.webmanifest">'
+    + '<link rel="apple-touch-icon" href="/vragen/meetpartner/mijn-dag/apple-touch-icon.png">'
+    + '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
+    + '<meta name="apple-mobile-web-app-title" content="Mijn dag"><meta name="apple-mobile-web-app-status-bar-style" content="default">'
+    + '<meta name="theme-color" content="#ffffff">';
+  function lees() { try { return localStorage.getItem(VAK) || ""; } catch (e) { return ""; } }
+  function bewaar(s) { try { if (s) localStorage.setItem(VAK, s); else localStorage.removeItem(VAK); } catch (e) {} }
+  var s = (new URLSearchParams(location.search).get("s") || "").trim();
+  if (s) bewaar(s);
+  else {
+    s = lees();
+    if (s) { try { history.replaceState(null, "", location.pathname + "?s=" + encodeURIComponent(s)); } catch (e) {} }
+  }
+  if (!s) { m.textContent = "Open de pagina opnieuw via de link."; return; }
+  fetch(PAGINA + "?s=" + encodeURIComponent(s), { method: "GET", headers: { "Accept": "text/html" }, referrerPolicy: "no-referrer", cache: "no-store" })
+    .then(function (r) {
+      if (r.status === 403) bewaar("");
+      return r.text().then(function (t) { return { ok: r.ok || r.status === 403, html: t }; });
+    })
+    .then(function (d) {
+      if (d.ok && /<html/i.test(d.html)) {
+        var html = d.html.indexOf("</head>") > -1 ? d.html.replace("</head>", KOP + "</head>") : d.html;
+        document.open(); document.write(html); document.close();
+      } else m.textContent = "Openen lukt nu niet. Probeer het zo nog eens.";
+    })
+    .catch(function () { m.textContent = "Geen verbinding. Probeer het zo nog eens."; });
+})();
+</script>
+</body>
+</html>

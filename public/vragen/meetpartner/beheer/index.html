@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Links voor Medewerkers | MeetPartner</title>
+<style>body{margin:0;font-family:"Hanken Grotesk",Helvetica,Arial,sans-serif;color:#0B0B0B}main{max-width:440px;margin:0 auto;padding:72px 16px}p{color:#555}</style>
+</head>
+<body><main><p id="m">Laden…</p></main>
+<script>
+/* Lader voor de beheerpagina (links per Medewerker maken, wijzigen en intrekken). Sinds 27-12-2026.
+   De pagina komt uit n8n (GET meetpartner-mijn-dag?beheer) en vraagt zelf om de beheercode; die gaat alleen naar n8n.
+   Hier in de pagina gezet heeft ze de oorsprong fasteradmin.com, zodat ze de planner mag aanroepen. */
+(function () {
+  var PAGINA = "https://jcmt.app.n8n.cloud/webhook/meetpartner-mijn-dag?beheer";
+  var m = document.getElementById("m");
+  fetch(PAGINA, { method: "GET", headers: { "Accept": "text/html" }, referrerPolicy: "no-referrer", cache: "no-store" })
+    .then(function (r) { return r.text().then(function (t) { return { ok: r.ok, html: t }; }); })
+    .then(function (d) {
+      if (d.ok && /<html/i.test(d.html)) { document.open(); document.write(d.html); document.close(); }
+      else m.textContent = "Openen lukt nu niet. Probeer het zo nog eens.";
+    })
+    .catch(function () { m.textContent = "Geen verbinding. Probeer het zo nog eens."; });
+})();
+</script>
+</body>
+</html>
